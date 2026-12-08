@@ -1,3 +1,5 @@
+<img src="icon.png" alt="CS2 Server Armenia" width="128" align="right">
+
 # CS2 Server Armenia — интеграция Home Assistant
 
 Интеграция для аддона «CS2 Server Armenia» (выделенный сервер Counter-Strike 2):
