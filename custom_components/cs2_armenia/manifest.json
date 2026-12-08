@@ -1,0 +1,21 @@
+{
+  "domain": "cs2_armenia",
+  "name": "CS2 Server Armenia",
+  "codeowners": [
+    "@pythonistam"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "mqtt"
+  ],
+  "documentation": "https://github.com/pythonistam/cs2-armenia-ha",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/pythonistam/cs2-armenia-ha/issues",
+  "mqtt": [
+    "cs2armenia/entities"
+  ],
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "confirm": {
+        "title": "CS2 Server Armenia",
+        "description": "Add the CS2 server (add-on «CS2 Server Armenia») as a device: players, score, modes, maps, demos and stats. The add-on's former MQTT entities are replaced, keeping the same entity IDs (sensor.cs2_players etc.)."
+      }
+    },
+    "abort": {
+      "already_configured": "The server is already added.",
+      "single_instance_allowed": "The server is already added.",
+      "mqtt_required": "The MQTT integration (Mosquitto broker add-on) is required: the server add-on works through it."
+    }
+  },
+  "services": {
+    "console": {
+      "name": "Server console command",
+      "description": "Run a command in the CS2 server console.",
+      "fields": {
+        "command": {
+          "name": "Command",
+          "description": "For example mp_restartgame 1."
+        }
+      }
+    },
+    "chat": {
+      "name": "Chat message",
+      "description": "Write to the server chat as Home Assistant.",
+      "fields": {
+        "message": {
+          "name": "Message",
+          "description": "Message text."
+        }
+      }
+    },
+    "player_action": {
+      "name": "Player action",
+      "description": "Kick, slay, move to a team or mute a player.",
+      "fields": {
+        "player": {
+          "name": "Player",
+          "description": "Player nickname on the server."
+        },
+        "action": {
+          "name": "Action",
+          "description": "What to do with the player."
+        }
+      }
+    }
+  },
+  "selector": {
+    "player_action": {
+      "options": {
+        "kick": "Kick",
+        "slay": "Slay",
+        "t": "To terrorists",
+        "ct": "To counter-terrorists",
+        "spec": "To spectators",
+        "mute": "Mute for an hour",
+        "unmute": "Unmute"
+      }
+    }
+  }
+}

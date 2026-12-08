@@ -1,0 +1,111 @@
+name: Release
+
+# Любое изменение интеграции в main -> тесты, версия в manifest.json +1, CHANGELOG.md, тег vX.Y.Z и
+# GitHub Release. Маркетплейс Home Assistant (HACS) видит новый выпуск и показывает обновление
+# в «Настройки -> Обновления». Пропустить выпуск: [skip release] в сообщении коммита.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - custom_components/**
+      - "!custom_components/cs2_armenia/manifest.json"
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Какую часть версии повысить
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: ${{ !contains(github.event.head_commit.message, '[skip release]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.RELEASE_TOKEN }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+
+      - name: Тесты
+        run: |
+          pip install -q -r requirements_test.txt
+          python -m pytest -q -p no:cacheprovider
+
+      - name: Повысить версию
+        id: ver
+        env:
+          BUMP: ${{ inputs.bump || 'patch' }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          man=custom_components/cs2_armenia/manifest.json
+          cur=$(jq -r .version "$man")
+          IFS=. read -r ma mi pa <<< "$cur"
+          # Первый выпуск — текущая версия как есть, дальше — повышение.
+          if git rev-parse -q --verify "refs/tags/v$cur" >/dev/null; then
+            case "$BUMP" in
+              major) ma=$((ma+1)); mi=0; pa=0 ;;
+              minor) mi=$((mi+1)); pa=0 ;;
+              *)     pa=$((pa+1)) ;;
+            esac
+          fi
+          new="$ma.$mi.$pa"
+          jq --arg v "$new" '.version = $v' "$man" > "$man.new" && mv "$man.new" "$man"
+
+          if [[ -n "${BEFORE:-}" && "$BEFORE" != 0000000000000000000000000000000000000000 ]] && git cat-file -e "$BEFORE" 2>/dev/null; then
+            range="$BEFORE..HEAD"
+          else
+            range="HEAD~1..HEAD"
+          fi
+          notes=$(git log --no-merges --format='- %s' "$range" -- custom_components | grep -v 'chore(release)' || true)
+          [[ -z "$notes" ]] && notes="- Обновление"
+          printf '%s\n' "$notes" > notes.md
+
+          log=CHANGELOG.md
+          [[ -f "$log" ]] || echo "# Changelog" > "$log"
+          { echo "# Changelog"; echo; echo "## $new"; echo "$notes"; tail -n +2 "$log"; } > "$log.new"
+          mv "$log.new" "$log"
+
+          echo "version=$new" >> "$GITHUB_OUTPUT"
+          echo "Версия: $cur -> $new"
+
+      - name: Коммит и тег
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add custom_components/cs2_armenia/manifest.json CHANGELOG.md
+          git commit -m "chore(release): v$VERSION [skip release]"
+          git tag "v$VERSION"
+          ok=0
+          for i in 1 2 3 4; do
+            if git pull --rebase origin main && git push origin HEAD:main "v$VERSION"; then ok=1; break; fi
+            sleep $((2**i))
+          done
+          [[ $ok == 1 ]]
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ secrets.RELEASE_TOKEN }}
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: v${{ steps.ver.outputs.version }}
+          body_path: notes.md
+          generate_release_notes: true
+          make_latest: true

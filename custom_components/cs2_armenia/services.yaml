@@ -1,0 +1,34 @@
+console:
+  fields:
+    command:
+      required: true
+      example: "mp_restartgame 1"
+      selector:
+        text:
+chat:
+  fields:
+    message:
+      required: true
+      example: "Через 5 минут перезагрузка"
+      selector:
+        text:
+player_action:
+  fields:
+    player:
+      required: true
+      example: "Ник игрока"
+      selector:
+        text:
+    action:
+      required: true
+      selector:
+        select:
+          translation_key: player_action
+          options:
+            - kick
+            - slay
+            - t
+            - ct
+            - spec
+            - mute
+            - unmute

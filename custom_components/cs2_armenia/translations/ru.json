@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "confirm": {
+        "title": "CS2 Server Armenia",
+        "description": "Добавить сервер CS2 (аддон «CS2 Server Armenia») как устройство: игроки, счёт, режимы, карты, демо и статистика. Прежние MQTT-сущности аддона будут заменены с теми же именами (sensor.cs2_players и т. д.)."
+      }
+    },
+    "abort": {
+      "already_configured": "Сервер уже добавлен.",
+      "single_instance_allowed": "Сервер уже добавлен.",
+      "mqtt_required": "Нужна интеграция MQTT (аддон Mosquitto broker): через неё работает аддон сервера."
+    }
+  },
+  "services": {
+    "console": {
+      "name": "Команда в консоль сервера",
+      "description": "Выполнить команду в консоли сервера CS2.",
+      "fields": {
+        "command": {
+          "name": "Команда",
+          "description": "Например, mp_restartgame 1."
+        }
+      }
+    },
+    "chat": {
+      "name": "Сообщение в чат",
+      "description": "Написать в чат сервера от имени Home Assistant.",
+      "fields": {
+        "message": {
+          "name": "Сообщение",
+          "description": "Текст сообщения."
+        }
+      }
+    },
+    "player_action": {
+      "name": "Действие с игроком",
+      "description": "Выгнать, убить, перевести в команду или заглушить игрока.",
+      "fields": {
+        "player": {
+          "name": "Игрок",
+          "description": "Ник игрока на сервере."
+        },
+        "action": {
+          "name": "Действие",
+          "description": "Что сделать с игроком."
+        }
+      }
+    }
+  },
+  "selector": {
+    "player_action": {
+      "options": {
+        "kick": "Выгнать",
+        "slay": "Убить",
+        "t": "За террористов",
+        "ct": "За спецназ",
+        "spec": "В зрители",
+        "mute": "Заглушить на час",
+        "unmute": "Снять заглушение"
+      }
+    }
+  }
+}
